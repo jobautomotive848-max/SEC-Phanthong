@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--pine:#405b53;--brass:#d5a42c;--bg:#eef1ef;--card:#fff;--ink:#1d2a26;--mute:#6b7a74;--line:#dde4e0}
+@media(prefers-color-scheme:dark){:root{--bg:#141b19;--card:#1e2926;--ink:#e8eeeb;--mute:#9baba5;--line:#2c3a36}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",Sarabun,system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:220px;background:var(--pine);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+aside b{margin:0 8px 12px;font-size:15px}aside button{all:unset;cursor:pointer;padding:11px 12px;border-radius:14px;font-size:14px;color:#dbe6e1}
+aside button.on{background:var(--brass);color:#2a2208;font-weight:700}
+main{flex:1;min-width:0;padding:22px;max-width:1050px;margin:auto}h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.hero{background:var(--pine);color:#fff;border-radius:26px;padding:26px;margin-bottom:16px}.thumb{height:100px;border-radius:16px;background:var(--pine);display:grid;place-items:center;font-size:34px;margin-bottom:10px}.thumb.b{background:var(--brass)}
+.bar{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:13px}.bar em{width:110px;font-style:normal}.bar div{flex:1;height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brass)}
+.btn{all:unset;cursor:pointer;background:var(--brass);color:#2a2208;padding:10px 18px;border-radius:14px;font-weight:700;font-size:14px}.btn.s{background:var(--pine);color:#fff}
+input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}.err{color:#c0392b;font-size:13px}p{color:var(--mute);font-size:13px}h3{margin:0 0 4px}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;flex-direction:row;overflow-x:auto;padding:8px}aside b{display:none}aside button{white-space:nowrap}main{padding:14px}}
+</style><title>หน่วยบริการประจำอำเภอพานทอง</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script></head><body><aside><b>🎓 หน่วยบริการ<br>อำเภอพานทอง</b><div id="nav" style="display:contents"></div></aside><main id="m"></main>
+<script>const SB=supabase.createClient("https://YOUR-PROJECT.supabase.co","YOUR-ANON-KEY"); // ใส่จาก Project Settings > API
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const NAV=[["home","🏠 หน้าแรก"],["work","🏅 ผลงานหน่วยบริการ"],["stu","🌟 ผลงานนักเรียน"],["teach","📖 รูปแบบการเรียน"],["docs","🔒 เอกสารสำคัญ"]];
+const TEACH=[["👥","เรียนแบบกลุ่มพบกัน","สัปดาห์ละ 1 วัน เรียนรู้ร่วมกับครูและเพื่อน"],["💻","เรียนแบบทางไกล","เรียนยืดหยุ่นผ่านสื่อดิจิทัล"],["🛠️","เรียนรู้ผ่านโครงงาน","ลงมือทำจริง เชื่อมกับอาชีพและชุมชน"],["🧭","ติดตามรายบุคคล","ครูประจำกลุ่มให้คำปรึกษาใกล้ชิด"]];
+let view="home",T=[],W=[],DOCS=[],ses=null,msg="";
+const card=w=>`<div class="card"><div class="thumb ${w.kind=="stu"?"b":""}">${esc(w.icon)}</div><h3>${esc(w.title)}</h3><p>${esc(w.descr)}</p></div>`;
+function render(){
+ $("#nav").innerHTML=NAV.map(n=>`<button class="${n[0]==view?"on":""}" onclick="view='${n[0]}';render()">${n[1]}</button>`).join("")+`<button onclick="${ses?"SB.auth.signOut()":"view='docs';render()"}">${ses?"🚪 ออกจากระบบ":"🔑 เข้าสู่ระบบ"}</button>`;
+ const tot=T.reduce((a,t)=>a+Number(t.n),0),mx=Math.max(1,...T.map(t=>Number(t.n)));let h="";
+ if(view=="home")h=`<div class="hero"><h1>หน่วยบริการประจำอำเภอพานทอง</h1><p style="color:#fff;opacity:.85">เรียนรู้ได้ทุกที่ ทุกเวลา ใกล้บ้านคุณ จังหวัดชลบุรี</p></div><div class="card"><h3>📍 บ้านนักเรียนแยกตามตำบล (รวม ${tot} คน)</h3>${T.map(t=>`<div class="bar"><em>ต.${esc(t.tambon)}</em><div><i style="width:${t.n/mx*100}%"></i></div>${t.n}</div>`).join("")||"<p>ยังไม่มีข้อมูล</p>"}</div><h3 style="margin:18px 0 10px">ผลงานล่าสุด</h3><div class="grid">${W.slice(0,3).map(card).join("")}</div>`;
+ if(view=="work"||view=="stu"){const k=view=="stu";h=`<h1>${k?"ผลงานนักเรียน":"ผลงานหน่วยบริการ"}</h1><p class="sub"></p><div class="grid">${W.filter(w=>(w.kind=="stu")==k).map(card).join("")||"<p>ยังไม่มีข้อมูล</p>"}</div>`}
+ if(view=="teach")h=`<h1>รูปแบบการเรียนการสอน</h1><p class="sub"></p><div class="grid">${TEACH.map(t=>`<div class="card"><div class="thumb">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join("")}</div>`;
+ if(view=="docs")h=`<h1>เอกสารสำคัญ</h1><p class="sub">เฉพาะผู้ที่เข้าสู่ระบบ</p>`+(ses?`<div class="card"><table><tr><th>เอกสาร</th><th>ชนิด</th><th>ขนาด</th></tr>${DOCS.map(d=>`<tr><td>📄 ${d.url&&/^https:\/\//.test(d.url)?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}</td><td>${esc(d.type)}</td><td>${esc(d.size)}</td></tr>`).join("")}</table></div>`:`<div class="card" style="max-width:340px"><input id="e" type="email" placeholder="อีเมล"><input id="p" type="password" placeholder="รหัสผ่าน"><div class="err">${esc(msg)}</div><button class="btn" onclick="login()">เข้าสู่ระบบ</button></div>`);
+ $("#m").innerHTML=h}
+async function login(){const{error}=await SB.auth.signInWithPassword({email:$("#e").value.trim(),password:$("#p").value});msg=error?"อีเมลหรือรหัสผ่านไม่ถูกต้อง":"";render()}
+async function load(){T=(await SB.rpc("tambon_counts")).data||[];W=(await SB.from("works").select("*").order("created_at",{ascending:false})).data||[];
+ DOCS=ses?(await SB.from("docs").select("*").order("created_at")).data||[]:[];render()}
+SB.auth.onAuthStateChange((_e,s)=>{ses=s;load()});render();load();
+</script></body></html>

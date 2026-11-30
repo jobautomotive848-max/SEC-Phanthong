@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--pine:#405b53;--brass:#d5a42c;--bg:#eef1ef;--card:#fff;--ink:#1d2a26;--mute:#6b7a74;--line:#dde4e0}
+@media(prefers-color-scheme:dark){:root{--bg:#141b19;--card:#1e2926;--ink:#e8eeeb;--mute:#9baba5;--line:#2c3a36}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",Sarabun,system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:220px;background:var(--pine);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+aside b{margin:0 8px 12px;font-size:15px}aside button{all:unset;cursor:pointer;padding:11px 12px;border-radius:14px;font-size:14px;color:#dbe6e1}
+aside button.on{background:var(--brass);color:#2a2208;font-weight:700}
+main{flex:1;min-width:0;padding:22px;max-width:1050px;margin:auto}h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.hero{background:var(--pine);color:#fff;border-radius:26px;padding:26px;margin-bottom:16px}.thumb{height:100px;border-radius:16px;background:var(--pine);display:grid;place-items:center;font-size:34px;margin-bottom:10px}.thumb.b{background:var(--brass)}
+.bar{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:13px}.bar em{width:110px;font-style:normal}.bar div{flex:1;height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brass)}
+.btn{all:unset;cursor:pointer;background:var(--brass);color:#2a2208;padding:10px 18px;border-radius:14px;font-weight:700;font-size:14px}.btn.s{background:var(--pine);color:#fff}
+input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}.err{color:#c0392b;font-size:13px}p{color:var(--mute);font-size:13px}h3{margin:0 0 4px}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;flex-direction:row;overflow-x:auto;padding:8px}aside b{display:none}aside button{white-space:nowrap}main{padding:14px}}
+</style><meta name="robots" content="noindex"><title>หลังบ้านแอดมิน</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script></head><body><main id="m"></main>
+<script>const SB=supabase.createClient("https://YOUR-PROJECT.supabase.co","YOUR-ANON-KEY"); // ใส่จาก Project Settings > API
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const SCH={students:{t:"👩‍🎓 นักเรียน",f:[["name","ชื่อ-สกุล"],["tambon","ตำบล"],["level","ระดับชั้น"]]},works:{t:"🏅 ผลงาน",f:[["kind","ประเภท (work=หน่วยบริการ, stu=นักเรียน)"],["title","ชื่อผลงาน"],["icon","อีโมจิ"],["descr","คำอธิบาย"]]},docs:{t:"📄 เอกสาร",f:[["title","ชื่อเอกสาร"],["type","ชนิด"],["size","ขนาด"],["url","ลิงก์ https://"]]}};
+let tab="students",R=[],eid=null,state="out",msg="";
+async function init(){const{data:{session}}=await SB.auth.getSession();if(!session){state="out";return render()}
+ const{data}=await SB.from("admins").select("user_id").maybeSingle();
+ if(!data){await SB.auth.signOut();state="out";msg="บัญชีนี้ไม่ใช่แอดมิน";return render()}
+ state="in";await load()}
+async function load(){const{data,error}=await SB.from(tab).select("*").order("created_at",{ascending:false});R=data||[];msg=error?error.message:"";render()}
+function render(){let h="";
+ if(state=="out")h=`<div class="card" style="max-width:340px;margin:60px auto"><h3>⚙️ หลังบ้านแอดมิน</h3><input id="e" type="email" placeholder="อีเมล"><input id="p" type="password" placeholder="รหัสผ่าน"><div class="err">${esc(msg)}</div><button class="btn" onclick="login()">เข้าสู่ระบบ</button></div>`;
+ else{const s=SCH[tab],ed=R.find(r=>r.id==eid)||{};
+  h=`<div style="display:flex;justify-content:space-between;align-items:center"><h1>⚙️ หลังบ้าน</h1><button class="btn s" onclick="SB.auth.signOut().then(()=>{state='out';render()})">ออกจากระบบ</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0">${Object.keys(SCH).map(k=>`<button class="btn ${k==tab?"":"s"}" onclick="tab='${k}';eid=null;load()">${SCH[k].t}</button>`).join("")}</div>
+  <div class="card" style="margin-bottom:14px"><h3>${eid?"แก้ไข":"เพิ่ม"}</h3>${s.f.map(f=>`<input id="f_${f[0]}" placeholder="${f[1]}" value="${esc(ed[f[0]])}">`).join("")}<div class="err">${esc(msg)}</div><button class="btn" onclick="save()">บันทึก</button> ${eid?`<button class="btn s" onclick="eid=null;render()">ยกเลิก</button>`:""}</div>
+  <div class="card" style="overflow-x:auto"><table><tr>${s.f.map(f=>`<th>${f[0]}</th>`).join("")}<th></th></tr>${R.map(r=>`<tr>${s.f.map(f=>`<td>${esc(r[f[0]])}</td>`).join("")}<td style="white-space:nowrap"><a href="#" onclick="eid='${r.id}';render();return false">✎</a> <a href="#" onclick="del('${r.id}');return false">✕</a></td></tr>`).join("")||"<tr><td>ยังไม่มีข้อมูล</td></tr>"}</table></div>`}
+ $("#m").innerHTML=h}
+async function login(){const{error}=await SB.auth.signInWithPassword({email:$("#e").value.trim(),password:$("#p").value});if(error){msg="เข้าสู่ระบบไม่สำเร็จ";return render()}msg="";init()}
+async function save(){const o={};SCH[tab].f.forEach(f=>o[f[0]]=$("#f_"+f[0]).value.trim());
+ const q=eid?SB.from(tab).update(o).eq("id",eid):SB.from(tab).insert(o);const{error}=await q;if(error){msg=error.message;return render()}eid=null;load()}
+async function del(id){if(!confirm("ลบรายการนี้?"))return;const{error}=await SB.from(tab).delete().eq("id",id);msg=error?error.message:"";load()}
+init();
+</script></body></html>
